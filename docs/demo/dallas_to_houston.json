@@ -27,6 +27,7 @@
     "start_fuel_miles": 0.0,
     "corridor_miles": 10,
     "min_saving_per_gallon": 0.05,
+    "min_purchase_gallons": 10,
     "stations_considered": 42
   },
   "fuel_stops": [
@@ -8166,7 +8167,7 @@
     "route_api_calls": 1,
     "geocoding_api_calls": 0,
     "route_cached": false,
-    "elapsed_ms": 113.5
+    "elapsed_ms": 111.7
   },
   "map_url": "http://127.0.0.1:8000/api/route/map/?start=Dallas%2C+TX&finish=Houston%2C+TX"
 }

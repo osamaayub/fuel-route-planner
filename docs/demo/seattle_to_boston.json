@@ -16,9 +16,9 @@
   "summary": {
     "distance_miles": 3038.2,
     "duration_hours": 54.54,
-    "fuel_stops": 13,
+    "fuel_stops": 12,
     "total_gallons": 303.82,
-    "total_fuel_cost": 968.55,
+    "total_fuel_cost": 968.58,
     "average_price_per_gallon": 3.188
   },
   "assumptions": {
@@ -27,6 +27,7 @@
     "start_fuel_miles": 0.0,
     "corridor_miles": 10,
     "min_saving_per_gallon": 0.05,
+    "min_purchase_gallons": 10,
     "stations_considered": 430
   },
   "fuel_stops": [
@@ -230,24 +231,6 @@
     },
     {
       "stop_number": 12,
-      "opis_id": 7170,
-      "name": "TRUCK WORLD TRUCKSTOP",
-      "address": "I-80, EXIT 234",
-      "city": "Hubbard",
-      "state": "OH",
-      "location": {
-        "lat": 41.162401,
-        "lon": -80.576192
-      },
-      "route_mile": 2451.2,
-      "off_route_miles": 0.8,
-      "price_per_gallon": 3.259,
-      "fuel_on_arrival_miles": 494.6,
-      "gallons": 0.54,
-      "cost": 1.76
-    },
-    {
-      "stop_number": 13,
       "opis_id": 52421,
       "name": "SHEETZ #194",
       "address": "I-80, EXIT 97",
@@ -260,9 +243,9 @@
       "route_mile": 2550.1,
       "off_route_miles": 0.6,
       "price_per_gallon": 3.307,
-      "fuel_on_arrival_miles": 401.1,
-      "gallons": 8.7,
-      "cost": 28.77
+      "fuel_on_arrival_miles": 395.7,
+      "gallons": 9.24,
+      "cost": 30.55
     }
   ],
   "map": {
@@ -8588,38 +8571,13 @@
         "geometry": {
           "type": "Point",
           "coordinates": [
-            -80.576192,
-            41.162401
-          ]
-        },
-        "properties": {
-          "kind": "fuel_stop",
-          "stop_number": 12,
-          "opis_id": 7170,
-          "name": "TRUCK WORLD TRUCKSTOP",
-          "address": "I-80, EXIT 234",
-          "city": "Hubbard",
-          "state": "OH",
-          "route_mile": 2451.2,
-          "off_route_miles": 0.8,
-          "price_per_gallon": 3.259,
-          "fuel_on_arrival_miles": 494.6,
-          "gallons": 0.54,
-          "cost": 1.76
-        }
-      },
-      {
-        "type": "Feature",
-        "geometry": {
-          "type": "Point",
-          "coordinates": [
             -78.812791,
             41.145505
           ]
         },
         "properties": {
           "kind": "fuel_stop",
-          "stop_number": 13,
+          "stop_number": 12,
           "opis_id": 52421,
           "name": "SHEETZ #194",
           "address": "I-80, EXIT 97",
@@ -8628,9 +8586,9 @@
           "route_mile": 2550.1,
           "off_route_miles": 0.6,
           "price_per_gallon": 3.307,
-          "fuel_on_arrival_miles": 401.1,
-          "gallons": 8.7,
-          "cost": 28.77
+          "fuel_on_arrival_miles": 395.7,
+          "gallons": 9.24,
+          "cost": 30.55
         }
       }
     ]
@@ -8639,7 +8597,7 @@
     "route_api_calls": 1,
     "geocoding_api_calls": 0,
     "route_cached": false,
-    "elapsed_ms": 301.3
+    "elapsed_ms": 304.5
   },
   "map_url": "http://127.0.0.1:8000/api/route/map/?start=Seattle%2C+WA&finish=Boston%2C+MA"
 }

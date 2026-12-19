@@ -27,6 +27,7 @@
     "start_fuel_miles": 0.0,
     "corridor_miles": 10,
     "min_saving_per_gallon": 0.05,
+    "min_purchase_gallons": 10,
     "stations_considered": 321
   },
   "fuel_stops": [
@@ -8252,7 +8253,7 @@
     "route_api_calls": 1,
     "geocoding_api_calls": 0,
     "route_cached": false,
-    "elapsed_ms": 139.1
+    "elapsed_ms": 140.9
   },
   "map_url": "http://127.0.0.1:8000/api/route/map/?start=New+York%2C+NY&finish=Miami%2C+FL"
 }
