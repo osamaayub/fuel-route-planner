@@ -81,3 +81,17 @@ class OptimizerTests(SimpleTestCase):
         self.assertEqual(len(strict.stops), 4)
         self.assertEqual(len(relaxed.stops), 1)
         self.assertLess(relaxed.total_cost - strict.total_cost, 1.0)  # < $1 more for 3 fewer stops
+
+    def test_min_purchase_skips_tiny_top_ups_but_stays_feasible(self):
+        rng = random.Random(3)
+        for _ in range(40):
+            total = rng.randint(600, 1500)
+            miles = sorted({0, *rng.sample(range(1, total), 12)})
+            stations = [st(m, round(rng.uniform(2.8, 4.5), 2), i) for i, m in enumerate(miles)]
+            try:
+                strict = plan_fuel_stops(stations, total, 500, 10, origin_radius_miles=0)
+            except NoFeasiblePlan:
+                continue
+            relaxed = plan_fuel_stops(stations, total, 500, 10, origin_radius_miles=0, min_purchase_gallons=10)
+            self.assertLessEqual(len(relaxed.stops), len(strict.stops))
+            self.assertAlmostEqual(relaxed.total_gallons, total / 10, places=6)  # still covers the trip

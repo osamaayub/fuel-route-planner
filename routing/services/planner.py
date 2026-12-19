@@ -75,6 +75,7 @@ def _build_trip(start_text: str, finish_text: str, start_fuel_miles: float,
         start_fuel_miles=start_fuel_miles,
         origin_radius_miles=cfg["ORIGIN_RADIUS_MILES"],
         min_saving_per_gallon=cfg["MIN_SAVING_PER_GALLON"],
+        min_purchase_gallons=cfg["MIN_PURCHASE_GALLONS"],
     )
 
     stops = [
@@ -134,6 +135,7 @@ def _build_trip(start_text: str, finish_text: str, start_fuel_miles: float,
             "start_fuel_miles": start_fuel_miles,
             "corridor_miles": corridor,
             "min_saving_per_gallon": cfg["MIN_SAVING_PER_GALLON"],
+            "min_purchase_gallons": cfg["MIN_PURCHASE_GALLONS"],
             "stations_considered": len(stations),
         },
         "fuel_stops": stops,

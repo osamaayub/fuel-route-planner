@@ -282,7 +282,7 @@ else:
     fill the tank, then drive to the cheapest station within R
 ```
 
-**Fewer pointless stops.** `MIN_SAVING_PER_GALLON` (default **$0.05**) means a station only counts as "cheaper" if it saves at least 5¢ a gallon. Without it, the strictly optimal plan may stop for a 1¢ saving. With it, trips need far fewer stops for a cost difference of cents. Set it to `0` for the strict mathematical optimum.
+**Fewer pointless stops.** `MIN_SAVING_PER_GALLON` (default **$0.05**) means a station only counts as "cheaper" if it saves at least 5¢ a gallon. Without it, the strictly optimal plan may stop for a 1¢ saving. With it, trips need far fewer stops for a cost difference of cents. In the same spirit, `MIN_PURCHASE_GALLONS` (default **10**) skips an optional top-up of fewer than 10 gallons when the tank already reaches the next stop. Set both to `0` for the strict mathematical optimum.
 
 **Why it's optimal:** fuel bought here is only worth carrying past a cheaper station if that station can't be reached, so you never buy more than you need to reach a cheaper stop. When no cheaper stop is in reach, filling up here is the cheapest way to cover the distance to wherever fuel is bought next. The test `test_matches_exact_dp_on_random_routes` confirms this against an exact dynamic-programming solver on 60 random routes.
 
@@ -344,6 +344,7 @@ The tests use a small sample price file (`routing/tests/sample_fuel_prices.csv`)
 | `FUEL_PLANNER["MPG"]` | `10` | Fuel economy |
 | `FUEL_PLANNER["CORRIDOR_MILES"]` | `10` | Default maximum distance of a station from the route |
 | `FUEL_PLANNER["MIN_SAVING_PER_GALLON"]` | `0.05` | Minimum saving, in $/gal, that justifies an extra stop (`0` = strict optimum) |
+| `FUEL_PLANNER["MIN_PURCHASE_GALLONS"]` | `10` | Skip optional top-ups below this many gallons (`0` = strict optimum) |
 | `FUEL_PLANNER["ORIGIN_RADIUS_MILES"]` | `25` | Distance within which the first fill-up must be, when starting empty |
 | `OSRM_BASE_URL` | `https://router.project-osrm.org` | Point this at a self-hosted OSRM instance for production |
 | `NOMINATIM_URL` | public Nominatim | Geocoder used for street addresses |

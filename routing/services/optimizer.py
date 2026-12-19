@@ -16,6 +16,9 @@ Assumptions (all configurable in settings / per request):
   * the truck arrives at the destination with an empty tank, so the total
     cost is exactly the fuel the trip burns.
 
+min_purchase_gallons: skip an optional top-up smaller than this when the
+tank already reaches the next stop (avoids 1-gallon stops).
+
 min_saving_per_gallon: a station only counts as "cheaper" if it beats the
 current price by at least this much. 0 gives the strict cost optimum (proven
 in the tests); a few cents avoids extra stops that save almost nothing.
@@ -37,6 +40,7 @@ def plan_fuel_stops(
     start_fuel_miles: float = 0.0,
     origin_radius_miles: float = 25.0,
     min_saving_per_gallon: float = 0.0,
+    min_purchase_gallons: float = 0.0,
 ) -> FuelPlan:
     if start_fuel_miles > tank_range_miles:
         raise ValueError("start_fuel_miles cannot exceed the tank range")
@@ -90,6 +94,8 @@ def plan_fuel_stops(
 
         if here is None:
             buy = 0.0
+        elif buy < min_purchase_gallons * mpg and fuel >= target_pos - here_pos:
+            buy = 0.0  # a small optional top-up: not worth a stop, the tank already reaches the target
         if buy > 1e-9:
             gallons = buy / mpg
             plan.stops.append(FuelStop(here, fuel, gallons, gallons * here.price))
