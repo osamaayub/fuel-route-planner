@@ -42,7 +42,23 @@ def _downsample(coords, limit=MAX_MAP_POINTS):
 
 def build_trip(start_text: str, finish_text: str, start_fuel_miles: float = 0.0,
                corridor_miles: float | None = None) -> dict:
+    """Plan a trip; identical requests are answered from the cache (no API call, ~1 ms)."""
     t0 = time.perf_counter()
+    plan_key = "plan:" + hashlib.sha1(
+        repr((start_text.strip().lower(), finish_text.strip().lower(), start_fuel_miles, corridor_miles)).encode()
+    ).hexdigest()
+    cached = cache.get(plan_key)
+    if cached is not None:
+        cached["meta"] = {**cached["meta"], "route_api_calls": 0, "geocoding_api_calls": 0, "route_cached": True,
+                          "elapsed_ms": round((time.perf_counter() - t0) * 1000, 1)}
+        return cached
+    trip = _build_trip(start_text, finish_text, start_fuel_miles, corridor_miles, t0)
+    cache.set(plan_key, trip, settings.ROUTE_CACHE_SECONDS)
+    return trip
+
+
+def _build_trip(start_text: str, finish_text: str, start_fuel_miles: float,
+                corridor_miles: float | None, t0: float) -> dict:
     cfg = settings.FUEL_PLANNER
     corridor = corridor_miles or cfg["CORRIDOR_MILES"]
 
@@ -58,6 +74,7 @@ def build_trip(start_text: str, finish_text: str, start_fuel_miles: float = 0.0,
         mpg=cfg["MPG"],
         start_fuel_miles=start_fuel_miles,
         origin_radius_miles=cfg["ORIGIN_RADIUS_MILES"],
+        min_saving_per_gallon=cfg["MIN_SAVING_PER_GALLON"],
     )
 
     stops = [
@@ -116,6 +133,7 @@ def build_trip(start_text: str, finish_text: str, start_fuel_miles: float = 0.0,
             "mpg": cfg["MPG"],
             "start_fuel_miles": start_fuel_miles,
             "corridor_miles": corridor,
+            "min_saving_per_gallon": cfg["MIN_SAVING_PER_GALLON"],
             "stations_considered": len(stations),
         },
         "fuel_stops": stops,

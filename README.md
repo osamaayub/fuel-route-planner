@@ -282,6 +282,8 @@ else:
     fill the tank, then drive to the cheapest station within R
 ```
 
+**Fewer pointless stops.** `MIN_SAVING_PER_GALLON` (default **$0.05**) means a station only counts as "cheaper" if it saves at least 5¢ a gallon. Without it, the strictly optimal plan may stop for a 1¢ saving. With it, trips need far fewer stops for a cost difference of cents. Set it to `0` for the strict mathematical optimum.
+
 **Why it's optimal:** fuel bought here is only worth carrying past a cheaper station if that station can't be reached, so you never buy more than you need to reach a cheaper stop. When no cheaper stop is in reach, filling up here is the cheapest way to cover the distance to wherever fuel is bought next. The test `test_matches_exact_dp_on_random_routes` confirms this against an exact dynamic-programming solver on 60 random routes.
 
 **Cost model.** The truck starts empty and fills up at a station within 25 miles of the origin. Fuel used to reach that station is billed at its price. The truck arrives at the destination empty, so **total cost = (distance ÷ 10 mpg) gallons, each bought at its stop's price**. Passing `start_fuel_miles` models a truck that already has fuel; that fuel isn't billed.
@@ -308,7 +310,7 @@ Every response reports these counts in `meta`.
 | Routing (OSRM) | one network round trip, the dominant cost |
 | Corridor search, coast to coast | a few milliseconds (vectorised KD-tree) |
 | Optimiser | O(stations in corridor) |
-| Cached trip, end to end | under 1 ms |
+| Cached trip, end to end | about 1 ms (the whole plan is cached, not just the route) |
 
 The stations are loaded into numpy arrays once per process. The city index is loaded once and kept in memory with `lru_cache`.
 
@@ -341,6 +343,7 @@ The tests use a small sample price file (`routing/tests/sample_fuel_prices.csv`)
 | `FUEL_PLANNER["TANK_RANGE_MILES"]` | `500` | Vehicle range |
 | `FUEL_PLANNER["MPG"]` | `10` | Fuel economy |
 | `FUEL_PLANNER["CORRIDOR_MILES"]` | `10` | Default maximum distance of a station from the route |
+| `FUEL_PLANNER["MIN_SAVING_PER_GALLON"]` | `0.05` | Minimum saving, in $/gal, that justifies an extra stop (`0` = strict optimum) |
 | `FUEL_PLANNER["ORIGIN_RADIUS_MILES"]` | `25` | Distance within which the first fill-up must be, when starting empty |
 | `OSRM_BASE_URL` | `https://router.project-osrm.org` | Point this at a self-hosted OSRM instance for production |
 | `NOMINATIM_URL` | public Nominatim | Geocoder used for street addresses |

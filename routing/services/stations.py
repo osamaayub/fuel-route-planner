@@ -48,16 +48,16 @@ def _station_arrays() -> dict:
 
 
 def densify(coords: np.ndarray, max_gap_miles: float = 1.0) -> np.ndarray:
-    """Insert points so consecutive route points are at most max_gap apart."""
+    """Insert points so consecutive route points are at most max_gap apart (vectorised)."""
     if len(coords) < 2:
         return coords
     seg = haversine_miles(coords[:-1, 0], coords[:-1, 1], coords[1:, 0], coords[1:, 1])
-    parts = [coords[:1]]
-    for i, n in enumerate(np.ceil(seg / max_gap_miles).astype(int)):
-        n = max(n, 1)
-        t = np.linspace(0, 1, n + 1)[1:, None]
-        parts.append(coords[i] + (coords[i + 1] - coords[i]) * t)
-    return np.vstack(parts)
+    n = np.maximum(np.ceil(seg / max_gap_miles).astype(int), 1)   # sub-steps per segment
+    seg_idx = np.repeat(np.arange(len(seg)), n)
+    step = np.arange(n.sum()) - np.repeat(np.cumsum(n) - n, n) + 1  # 1..n within each segment
+    t = (step / np.repeat(n, n))[:, None]
+    points = coords[seg_idx] + (coords[seg_idx + 1] - coords[seg_idx]) * t
+    return np.vstack((coords[:1], points))
 
 
 def cumulative_miles(coords: np.ndarray) -> np.ndarray:

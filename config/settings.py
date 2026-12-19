@@ -142,6 +142,7 @@ FUEL_PLANNER = {
     "MPG": 10,
     "CORRIDOR_MILES": 10,       # how far off the route a station may be
     "ORIGIN_RADIUS_MILES": 25,  # empty tank at start: first fill within this distance
+    "MIN_SAVING_PER_GALLON": 0.05,  # skip a stop that saves less than this per gallon (0 = strict optimum)
 }
 
 OSRM_BASE_URL = os.environ.get("OSRM_BASE_URL", "https://router.project-osrm.org")

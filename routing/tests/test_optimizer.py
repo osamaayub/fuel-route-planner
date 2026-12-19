@@ -73,3 +73,11 @@ class OptimizerTests(SimpleTestCase):
                 self.assertIsNone(expected)
                 continue
             self.assertAlmostEqual(plan.total_cost, expected, places=6)
+
+    def test_min_saving_skips_stops_that_save_almost_nothing(self):
+        stations = [st(0, 3.50, 1), st(100, 3.49, 2), st(200, 3.48, 3), st(300, 3.47, 4)]
+        strict = plan_fuel_stops(stations, 450, 500, 10)
+        relaxed = plan_fuel_stops(stations, 450, 500, 10, min_saving_per_gallon=0.05)
+        self.assertEqual(len(strict.stops), 4)
+        self.assertEqual(len(relaxed.stops), 1)
+        self.assertLess(relaxed.total_cost - strict.total_cost, 1.0)  # < $1 more for 3 fewer stops
