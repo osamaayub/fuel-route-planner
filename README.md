@@ -49,7 +49,7 @@ curl "http://127.0.0.1:8000/api/route/?start=Chicago,%20IL&finish=Los%20Angeles,
 | Use the provided fuel price file | `python manage.py load_fuel_stations` imports it, merges duplicate stops and adds coordinates |
 | Free map and routing API | [OSRM](https://project-osrm.org/) for routing (free, no key); OpenStreetMap tiles for the map |
 | Latest stable Django | Django **6.1.4** with Django REST Framework |
-| Fast responses | Stations are kept in memory and searched with a KD-tree. A cached trip returns in under 1 ms. |
+| Fast responses | Stations are kept in memory and searched with a KD-tree. A repeated trip returns in about 5 ms end to end (0.4 ms inside the server). |
 | 1 routing call ideal, 2–3 acceptable | **Exactly 1** per new trip, and **0** for a repeat trip or its map page. Every response reports the count in `meta.route_api_calls`. |
 
 ---
@@ -321,7 +321,7 @@ Every response reports these counts in `meta`.
 | Routing (OSRM) | one network round trip, the dominant cost |
 | Corridor search, coast to coast | a few milliseconds (vectorised KD-tree) |
 | Optimiser | O(stations in corridor) |
-| Cached trip, end to end | about 1 ms (the whole plan is cached, not just the route) |
+| Cached trip | about 5 ms end to end, 0.4 ms inside the server (the whole plan is cached, not just the route) |
 
 The stations are loaded into numpy arrays once per process. The city index is loaded once and kept in memory with `lru_cache`.
 
