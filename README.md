@@ -25,7 +25,8 @@ curl "http://127.0.0.1:8000/api/route/?start=Chicago,%20IL&finish=Los%20Angeles,
 1. [Requirements checklist](#requirements-checklist)
 2. [Quick start](#quick-start) (local · Docker)
 3. [API reference](#api-reference)
-4. [Architecture](#architecture)
+4. [Live results](#live-results)
+5. [Architecture](#architecture)
 5. [Algorithms](#algorithms)
 6. [External API budget](#external-api-budget)
 7. [Performance](#performance)
@@ -160,6 +161,17 @@ All errors use the same JSON shape: `{"error": "human-readable message"}`.
 | `400` | A required field is missing, a value is out of range, or a location is not found or is outside the USA |
 | `422` | No feasible plan, for example a stretch longer than 500 miles with no station in the corridor |
 | `502` | The routing or geocoding provider failed |
+
+## Live results
+
+These are from a real run against the public OSRM router and the provided price file (8,151 rows → 6,614 US stations), produced by `python scripts/live_demo.py`. The full responses are in [`docs/demo/`](docs/demo/).
+
+| Trip | Miles | Stops | Fuel cost | Longest leg (mi) | Routing calls, first → repeat | Response ms, first → repeat |
+|---|---|---|---|---|---|---|
+| Chicago, IL → Los Angeles, CA | 2,024.4 | 9 | $614.75 | 381.4 | 1 → 0 | 1,335 → 6 |
+| New York, NY → Miami, FL | 1,280.3 | 4 | $378.31 | 490.7 | 1 → 0 | 147 → 6 |
+| Seattle, WA → Boston, MA | 3,038.2 | 12 | $968.58 | 490.5 | 1 → 0 | 313 → 6 |
+| Dallas, TX → Houston, TX | 269.7 | 2 | $74.60 | 238.4 | 1 → 0 | 117 → 5 |
 
 ---
 
