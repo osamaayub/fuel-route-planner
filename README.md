@@ -64,7 +64,7 @@ cd fuel-route-planner
 python -m venv .venv && source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-cp /path/to/fuel-prices-for-be-assessment.csv data/       # the provided price file
+# the provided price file is already in data/fuel-prices-for-be-assessment.csv
 python manage.py migrate
 python manage.py load_fuel_stations                       # the first run also downloads the US city index (~1.7 MB)
 python manage.py runserver
@@ -79,7 +79,6 @@ Then you can:
 ### Docker
 
 ```bash
-cp /path/to/fuel-prices-for-be-assessment.csv data/
 docker build -t fuel-route-planner .
 docker run -p 8000:8000 fuel-route-planner
 ```
@@ -117,38 +116,38 @@ curl -X POST http://127.0.0.1:8000/api/route/ \
 
 ### Response
 
-The structure is shown below; the values are illustrative.
+Below is a real response from the live run (the full file is `docs/demo/new_york_to_miami.json`), with the route geometry shortened.
 
 ```jsonc
 {
-  "start":  {"query": "New York, NY", "label": "New York, NY", "lat": 40.71, "lon": -74.0, "resolved_by": "city_index"},
-  "finish": {"query": "Miami, FL", "label": "Miami, FL", "lat": 25.77, "lon": -80.19, "resolved_by": "city_index"},
+  "start":  {"query": "New York, NY", "label": "New York, NY", "lat": 40.74838, "lon": -73.996705, "resolved_by": "city_index"},
+  "finish": {"query": "Miami, FL", "label": "Miami, FL", "lat": 25.779, "lon": -80.1982, "resolved_by": "city_index"},
   "summary": {
-    "distance_miles": 1280.1,          // road distance from OSRM
-    "duration_hours": 24.21,
-    "fuel_stops": 3,
-    "total_gallons": 128.01,           // = distance / 10 mpg
-    "total_fuel_cost": 401.37,         // USD, the answer to "total money spent on fuel"
-    "average_price_per_gallon": 3.135
+    "distance_miles": 1280.3,          // road distance from OSRM
+    "duration_hours": 24.14,
+    "fuel_stops": 4,
+    "total_gallons": 128.03,            // = distance / 10 mpg
+    "total_fuel_cost": 378.31,          // USD, the answer to "total money spent on fuel"
+    "average_price_per_gallon": 2.955
   },
   "fuel_stops": [
     {
-      "stop_number": 1,
-      "opis_id": 7,
-      "name": "…", "address": "I-95, EXIT 13", "city": "…", "state": "NJ",
-      "location": {"lat": 40.6, "lon": -74.2},
-      "route_mile": 12.4,              // where on the route the stop is
-      "off_route_miles": 2.1,          // detour from the route
-      "price_per_gallon": 3.459,
+      "stop_number": 1, "opis_id": 62790,
+      "name": "7-ELEVEN #40084", "address": "US-46/US-1/US-9", "city": "Palisades Park", "state": "NJ",
+      "location": {"lat": 40.846238, "lon": -73.995436},
+      "route_mile": 4.2,              // where on the route the stop is
+      "off_route_miles": 5.4,          // detour from the route
+      "price_per_gallon": 3.099,
       "fuel_on_arrival_miles": 0.0,    // range left in the tank on arrival
-      "gallons": 21.3,                 // amount to buy here
-      "cost": 73.68
+      "gallons": 29.64,                 // amount to buy here
+      "cost": 91.85
     }
+    // … 3 more stops
   ],
-  "assumptions": {"tank_range_miles": 500, "mpg": 10, "start_fuel_miles": 0, "corridor_miles": 10, "stations_considered": 61},
+  "assumptions": {"tank_range_miles": 500, "mpg": 10, "start_fuel_miles": 0.0, "corridor_miles": 10, "min_saving_per_gallon": 0.05, "min_purchase_gallons": 10, "stations_considered": 321},
   "map": {"type": "FeatureCollection", "features": ["route LineString", "start Point", "finish Point", "fuel_stop Points"]},
   "map_url": "http://127.0.0.1:8000/api/route/map/?start=New+York%2C+NY&finish=Miami%2C+FL",
-  "meta": {"route_api_calls": 1, "geocoding_api_calls": 0, "route_cached": false, "elapsed_ms": 412.5}
+  "meta": {"route_api_calls": 1, "geocoding_api_calls": 0, "route_cached": false, "elapsed_ms": 140.9}
 }
 ```
 

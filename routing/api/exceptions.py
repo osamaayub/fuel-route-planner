@@ -15,6 +15,8 @@ STATUS_BY_ERROR = {
 
 
 def _flatten(detail) -> str:
+    if isinstance(detail, dict) and set(detail) == {"detail"}:
+        return _flatten(detail["detail"])
     if isinstance(detail, dict):
         return "; ".join(f"{field}: {_flatten(msg)}" for field, msg in detail.items())
     if isinstance(detail, list):
