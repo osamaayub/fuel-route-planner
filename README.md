@@ -20,8 +20,22 @@ curl "http://127.0.0.1:8000/api/route/?start=Chicago,%20IL&finish=Los%20Angeles,
 
 ---
 
+## Live demo
+
+| | |
+|---|---|
+| 🎬 **Postman live-testing video** (2 min) | [docs/demo/postman-live-testing.mp4](https://github.com/osamaayub/fuel-route-planner/blob/main/docs/demo/postman-live-testing.mp4): the dedicated Postman collection run against the API live in a GitHub Codespace, with the real OSRM router and the provided fuel price file |
+| 📮 **Postman collection** | [postman_collection.json](https://github.com/osamaayub/fuel-route-planner/blob/main/postman_collection.json): 11 requests in 5 folders, each with tests. Import it and run it against `{{baseUrl}}` (default `http://127.0.0.1:8000`) |
+| 📊 **Recorded live responses** | [docs/demo/](https://github.com/osamaayub/fuel-route-planner/tree/main/docs/demo): full JSON responses from the live runs (Chicago→LA, NY→Miami, Seattle→Boston, Dallas→Houston) and [summary.json](https://github.com/osamaayub/fuel-route-planner/blob/main/docs/demo/summary.json) with timings and API-call counts |
+| ✅ **Test run** | [GitHub Actions](https://github.com/osamaayub/fuel-route-planner/actions/workflows/tests.yml): 54 automated tests on every push |
+
+Run it yourself in about a minute (see [Quick start](#quick-start)), then open `http://127.0.0.1:8000/api/docs/` or the map at `/api/route/map/?start=Seattle,%20WA&finish=Boston,%20MA`.
+
+---
+
 ## Table of contents
 
+0. [Live demo](#live-demo)
 1. [Requirements checklist](#requirements-checklist)
 2. [Quick start](#quick-start) (local · Docker)
 3. [API reference](#api-reference)
@@ -335,13 +349,20 @@ python manage.py test routing -v 2
 
 GitHub Actions runs the same suite on every push (`.github/workflows/tests.yml`).
 
+**54 tests**, no network access needed:
+
 | Suite | What it checks |
 |---|---|
-| `test_optimizer.py` | Buying exactly enough to reach a cheaper stop · several stops on long trips · starting with fuel · gaps longer than one tank (422) · no station near the origin · **matching an exact DP solver on 60 random routes** |
+| `test_optimizer.py` | Buying exactly enough to reach a cheaper stop · several stops on long trips · starting with fuel · gaps longer than one tank (422) · no station near the origin · minimum saving and minimum purchase rules · **matching an exact DP solver on 60 random routes** |
+| `test_geo.py` | City and state normalisation ("St. Louis", "Ft Worth", full state names) · offline city lookup · haversine against known distances · chord/mile conversion · unit vectors · USA bounds (lower 48, Alaska, Hawaii vs. London, Mexico City, Sydney) |
+| `test_locations.py` | `lat,lon` input · "City, State" resolved offline with **no API call** · street addresses fall back to Nominatim · results outside the USA rejected · unknown and empty input |
+| `test_stations.py` | Route densified to ~1-mile gaps with endpoints kept · stations sorted by route mile and inside the corridor · wider corridor finds more · mile markers scaled to road distance · route with no stations nearby |
+| `test_clients.py` | OSRM URL is `lon,lat` and asks for full geometry · response parsed to miles and hours · network error, bad JSON and `NoRoute` → `ExternalServiceError` · User-Agent header sent |
 | `test_api.py`: import | Duplicate stops merged to the lowest price · "St. Louis"-style names matched · unknown cities skipped |
 | `test_api.py`: API | End-to-end plan · off-route and needlessly expensive stations excluded · stops at most one tank apart · **one routing call across repeat requests and the map page** · POST with JSON and coordinates |
-| `test_api.py`: real OSRM | **Responses captured from `router.project-osrm.org`** (Chicago→Los Angeles via I-80/I-70/I-15, New York→Miami) replayed through the real HTTP client · `NoRoute` → 502 |
-| `test_api.py`: errors and docs | 400 validation · 502 outage · OpenAPI schema and Swagger UI served |
+| `test_api.py`: real OSRM | **Responses captured from `router.project-osrm.org`** (Chicago→Los Angeles, New York→Miami) replayed through the real HTTP client · `NoRoute` → 502 |
+| `test_api.py`: errors, docs, map | 400 validation · 502 outage · OpenAPI schema and Swagger UI · map page sends a Referer so OpenStreetMap tiles load |
+| `test_api_contract.py` | Total cost = sum of stop costs · gallons × price = cost per stop · no purchase over a 50-gallon tank · GeoJSON is `[lon, lat]` with route line and stop points · repeat request served from cache with **0 routing calls** · GET and POST give the same plan · starting full buys less fuel · every error is `{"error": "..."}` · 405 · health check |
 
 The tests use a small sample price file (`routing/tests/sample_fuel_prices.csv`) and need no network access.
 
@@ -401,7 +422,7 @@ routing/
   models.py                     FuelStation
   management/commands/load_fuel_stations.py
   templates/routing/map.html    Leaflet map
-  tests/                        optimiser, API, replayed-OSRM and docs tests
+  tests/                        54 tests: optimiser, geo, locations, stations, clients, API
 data/                           put the price file here
 Dockerfile · .github/workflows/tests.yml · postman_collection.json
 ```
