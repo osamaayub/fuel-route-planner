@@ -39,7 +39,7 @@ class Command(BaseCommand):
             raise CommandError(f"File not found: {path}")
 
         best: dict[int, dict] = {}
-        rows = unmatched = bad = 0
+        rows = unmatched = outside_usa = bad = 0
         with path.open(newline="", encoding="utf-8-sig") as fh:
             for row in csv.DictReader(fh):
                 rows += 1
@@ -51,6 +51,9 @@ class Command(BaseCommand):
                     continue
                 city = _pick(row, "city")
                 state = normalize_state(_pick(row, "state"))
+                if not state:  # e.g. Canadian provinces: the API only routes within the USA
+                    outside_usa += 1
+                    continue
                 coords = lookup_city(city, state or "")
                 if not coords:
                     unmatched += 1
@@ -79,5 +82,5 @@ class Command(BaseCommand):
 
         self.stdout.write(self.style.SUCCESS(
             f"Rows read: {rows} | stations loaded: {len(best)} | "
-            f"city not found: {unmatched} | invalid rows: {bad}"
+            f"outside USA (skipped): {outside_usa} | US city not found: {unmatched} | invalid rows: {bad}"
         ))
