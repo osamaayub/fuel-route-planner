@@ -131,3 +131,16 @@ class DocsTests(TestCase):
     def test_openapi_schema_and_swagger_ui(self):
         self.assertEqual(self.client.get("/api/schema/").status_code, 200)
         self.assertEqual(self.client.get("/api/docs/").status_code, 200)
+
+
+class MapPageTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("load_fuel_stations", str(SAMPLE), stdout=open("/dev/null", "w"))
+
+    @mock.patch("routing.clients.osrm.fetch_route", side_effect=fake_route)
+    def test_map_page_sends_referrer_for_osm_tiles(self, _):
+        cache.clear()
+        page = self.client.get("/api/route/map/", {"start": "Chicago, IL", "finish": "Los Angeles, CA"})
+        self.assertEqual(page["Referrer-Policy"], "strict-origin-when-cross-origin")
+        self.assertContains(page, 'referrerPolicy: "strict-origin-when-cross-origin"')

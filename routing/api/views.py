@@ -79,7 +79,10 @@ class RouteMapView(APIView):
             if response is None:
                 raise
             return response
-        return render(request._request, "routing/map.html", {"trip": trip})
+        response = render(request._request, "routing/map.html", {"trip": trip})
+        # OpenStreetMap's tile servers reject tile requests that carry no Referer.
+        response["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        return response
 
 
 class HealthView(APIView):

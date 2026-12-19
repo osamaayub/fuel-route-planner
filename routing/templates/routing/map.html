@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <title>{{ trip.start.label }} → {{ trip.finish.label }} · fuel plan</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- OpenStreetMap tiles require a Referer header; Django's default policy (same-origin) strips it. -->
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <style>
     html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
@@ -44,7 +46,8 @@
   const data = JSON.parse(document.getElementById("trip-geojson").textContent);
   const map = L.map("map");
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 18, attribution: "&copy; OpenStreetMap contributors"
+    maxZoom: 18, attribution: "&copy; OpenStreetMap contributors",
+    referrerPolicy: "strict-origin-when-cross-origin"
   }).addTo(map);
   const colors = { start: "#1b7f3b", finish: "#b3261e", fuel_stop: "#e07b00" };
   const layer = L.geoJSON(data, {
