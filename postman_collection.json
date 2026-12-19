@@ -1,0 +1,24 @@
+{
+  "info": {"name": "Fuel Route Planner", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+  "variable": [{"key": "base", "value": "http://127.0.0.1:8000"}],
+  "item": [
+    {"name": "Health", "request": {"method": "GET", "url": "{{base}}/api/health/"}},
+    {"name": "Plan route (GET) - Chicago to Los Angeles", "request": {"method": "GET",
+      "url": {"raw": "{{base}}/api/route/?start=Chicago, IL&finish=Los Angeles, CA", "host": ["{{base}}"], "path": ["api","route",""],
+              "query": [{"key": "start", "value": "Chicago, IL"}, {"key": "finish", "value": "Los Angeles, CA"}]}}},
+    {"name": "Plan route (POST JSON) - New York to Miami", "request": {"method": "POST",
+      "header": [{"key": "Content-Type", "value": "application/json"}],
+      "body": {"mode": "raw", "raw": "{\n  \"start\": \"New York, NY\",\n  \"finish\": \"Miami, FL\"\n}"},
+      "url": "{{base}}/api/route/"}},
+    {"name": "Plan route - coordinates + start with full tank", "request": {"method": "POST",
+      "header": [{"key": "Content-Type", "value": "application/json"}],
+      "body": {"mode": "raw", "raw": "{\n  \"start\": \"47.6062,-122.3321\",\n  \"finish\": \"Boston, MA\",\n  \"start_fuel_miles\": 500\n}"},
+      "url": "{{base}}/api/route/"}},
+    {"name": "Map page (open in browser)", "request": {"method": "GET",
+      "url": {"raw": "{{base}}/api/route/map/?start=Chicago, IL&finish=Los Angeles, CA", "host": ["{{base}}"], "path": ["api","route","map",""],
+              "query": [{"key": "start", "value": "Chicago, IL"}, {"key": "finish", "value": "Los Angeles, CA"}]}}},
+    {"name": "Validation error (outside USA)", "request": {"method": "GET",
+      "url": {"raw": "{{base}}/api/route/?start=51.5,-0.12&finish=Dallas, TX", "host": ["{{base}}"], "path": ["api","route",""],
+              "query": [{"key": "start", "value": "51.5,-0.12"}, {"key": "finish", "value": "Dallas, TX"}]}}}
+  ]
+}
